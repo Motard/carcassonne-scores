@@ -1,9 +1,21 @@
-import './App.css';
+// framework
+import { useState } from 'react';
+
+// components
+import AddScoreButton from './components/AddScoreButton/AddScoreButton';
 
 function App() {
+  let [showAddScoreView, setShowAddScoreView] = useState(false);
+
+  function addScoreClickHandler() {
+    setShowAddScoreView(true);
+  }
+
   return (
     <>
-      <h1>Daqui fala da Brandoa</h1>
+      {!showAddScoreView && (
+        <AddScoreButton onClickHandler={addScoreClickHandler} />
+      )}
     </>
   );
 }
