@@ -23,3 +23,19 @@
 .text-cc-orange {
   color: #fd7e14 !important;
 }
+
+.accordion-header-orange .accordion-button {
+  background-color: #fd7e14;
+  color: #fff;
+  box-shadow: none;
+}
+
+.accordion-header-orange .accordion-button:not(.collapsed) {
+  background-color: #e8720c;
+  color: #fff;
+  box-shadow: none;
+}
+
+.accordion-header-orange .accordion-button::after {
+  filter: brightness(0) invert(1);
+}

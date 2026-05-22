@@ -89,7 +89,7 @@ export default function HistoricoView() {
               const yearStats = getYearStats(yearGames);
               return (
                 <Accordion.Item key={year} eventKey={year}>
-                  <Accordion.Header>
+                  <Accordion.Header className='accordion-header-orange'>
                     <span className='fw-semibold me-2'>{year}</span>
                     <span className='text-muted small'>
                       {yearGames.length}{' '}
