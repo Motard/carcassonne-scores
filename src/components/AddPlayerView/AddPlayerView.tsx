@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Alert, Button, Card, Form, ListGroup } from 'react-bootstrap';
 import type { Player } from '../../types';
+import ConfirmModal from '../ConfirmModal/ConfirmModal';
 
 export default function AddPlayerView() {
   const [name, setName] = useState('');
   const [players, setPlayers] = useState<Player[]>([]);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [pendingDelete, setPendingDelete] = useState<Player | null>(null);
 
   useEffect(() => {
     fetchPlayers();
@@ -38,9 +40,11 @@ export default function AddPlayerView() {
     }
   }
 
-  async function handleDelete(player: Player) {
-    await fetch(`/api/players/${player.id}`, { method: 'DELETE' });
-    setPlayers(prev => prev.filter(p => p.id !== player.id));
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+    await fetch(`/api/players/${pendingDelete.id}`, { method: 'DELETE' });
+    setPlayers(prev => prev.filter(p => p.id !== pendingDelete.id));
+    setPendingDelete(null);
   }
 
   return (
@@ -92,7 +96,7 @@ export default function AddPlayerView() {
                     <button
                       type="button"
                       className="btn btn-link text-cc-orange p-0 lh-1"
-                      onClick={() => handleDelete(player)}
+                      onClick={() => setPendingDelete(player)}
                       aria-label={`Remover ${player.name}`}
                     >
                       ×
@@ -104,6 +108,14 @@ export default function AddPlayerView() {
           )}
         </Card.Body>
       </Card>
+
+      <ConfirmModal
+        show={pendingDelete !== null}
+        title='Remover Jogador'
+        message={`Tem a certeza que quer remover "${pendingDelete?.name}"?`}
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDelete(null)}
+      />
     </div>
   );
 }
