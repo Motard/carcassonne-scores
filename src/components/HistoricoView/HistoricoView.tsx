@@ -6,6 +6,7 @@ import ConfirmModal from '../ConfirmModal/ConfirmModal';
 interface YearPlayerStats {
   player_name: string;
   victories: number;
+  draws: number;
   best_score: number;
   worst_score: number;
   total_points: number;
@@ -33,18 +34,21 @@ function getYearStats(yearGames: Game[]): YearPlayerStats[] {
   const map: Record<string, YearPlayerStats> = {};
   for (const game of yearGames) {
     const maxPoints = Math.max(...game.results.map(r => r.points));
+    const isDraw = game.results.filter(r => r.points === maxPoints).length > 1;
     for (const r of game.results) {
       if (!map[r.player_name]) {
         map[r.player_name] = {
           player_name: r.player_name,
-          victories: r.points === maxPoints ? 1 : 0,
+          victories: r.points === maxPoints && !isDraw ? 1 : 0,
+          draws: r.points === maxPoints && isDraw ? 1 : 0,
           best_score: r.points,
           worst_score: r.points,
           total_points: r.points,
         };
       } else {
         const s = map[r.player_name];
-        if (r.points === maxPoints) s.victories += 1;
+        if (r.points === maxPoints && !isDraw) s.victories += 1;
+        if (r.points === maxPoints && isDraw) s.draws += 1;
         s.best_score = Math.max(s.best_score, r.points);
         s.worst_score = Math.min(s.worst_score, r.points);
         s.total_points += r.points;
@@ -106,6 +110,7 @@ export default function HistoricoView() {
                         <tr>
                           <th>Jogador</th>
                           <th className='text-end'>Vitórias</th>
+                          <th className='text-end'>Empates</th>
                           <th className='text-end'>Total</th>
                           <th className='text-end'>Melhor</th>
                           <th className='text-end'>Pior</th>
@@ -120,6 +125,7 @@ export default function HistoricoView() {
                             <td className='text-end text-cc-orange fw-bold'>
                               {s.victories}
                             </td>
+                            <td className='text-end'>{s.draws}</td>
                             <td className='text-end'>{s.total_points}</td>
                             <td className='text-end'>{s.best_score}</td>
                             <td className='text-end'>{s.worst_score}</td>
