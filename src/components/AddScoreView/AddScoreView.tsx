@@ -1,39 +1,69 @@
-import { useState } from 'react';
-import { Button, Card, Form } from 'react-bootstrap';
+import { useState, useEffect } from 'react';
+import { Alert, Button, Card, Form } from 'react-bootstrap';
+import type { Player } from '../../types';
 
 interface PlayerEntry {
   id: string;
-  name: string;
+  player_id: string;
   points: string;
 }
 
-function emptyPlayer(): PlayerEntry {
-  return { id: crypto.randomUUID(), name: '', points: '' };
+function emptyEntry(): PlayerEntry {
+  return { id: crypto.randomUUID(), player_id: '', points: '' };
 }
 
 export default function AddScoreView() {
   const [date, setDate] = useState('');
-  const [players, setPlayers] = useState<PlayerEntry[]>([emptyPlayer(), emptyPlayer()]);
+  const [entries, setEntries] = useState<PlayerEntry[]>([emptyEntry(), emptyEntry()]);
+  const [availablePlayers, setAvailablePlayers] = useState<Player[]>([]);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
 
-  function addPlayer() {
-    setPlayers(prev => [...prev, emptyPlayer()]);
+  useEffect(() => {
+    fetch('/api/players')
+      .then(r => r.json())
+      .then(setAvailablePlayers);
+  }, []);
+
+  function addEntry() {
+    setEntries(prev => [...prev, emptyEntry()]);
   }
 
-  function removePlayer(id: string) {
-    setPlayers(prev => prev.filter(p => p.id !== id));
+  function removeEntry(id: string) {
+    setEntries(prev => prev.filter(e => e.id !== id));
   }
 
-  function updatePlayer(id: string, field: 'name' | 'points', value: string) {
-    setPlayers(prev => prev.map(p => (p.id === id ? { ...p, [field]: value } : p)));
+  function updateEntry(id: string, field: 'player_id' | 'points', value: string) {
+    setEntries(prev => prev.map(e => (e.id === id ? { ...e, [field]: value } : e)));
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function playersForRow(rowId: string): Player[] {
+    const taken = new Set(entries.filter(e => e.id !== rowId && e.player_id).map(e => e.player_id));
+    return availablePlayers.filter(p => !taken.has(String(p.id)));
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const gameData = {
-      date,
-      results: players.map(p => ({ player_name: p.name.trim(), points: Number(p.points) })),
-    };
-    console.log(gameData);
+    setError('');
+    setSuccess('');
+
+    const res = await fetch('/api/games', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        date,
+        results: entries.map(e => ({ player_id: Number(e.player_id), points: Number(e.points) })),
+      }),
+    });
+
+    if (res.ok) {
+      setSuccess('Jogo guardado com sucesso!');
+      setDate('');
+      setEntries([emptyEntry(), emptyEntry()]);
+    } else {
+      const data = await res.json();
+      setError(data.error ?? 'Erro ao guardar jogo');
+    }
   }
 
   return (
@@ -43,75 +73,101 @@ export default function AddScoreView() {
           Adicionar Jogo
         </Card.Header>
         <Card.Body className="p-4">
-          <Form onSubmit={handleSubmit}>
-            <Form.Group className="mb-4">
-              <Form.Label className="fw-semibold">Data do Jogo</Form.Label>
-              <Form.Control
-                type="date"
-                value={date}
-                onChange={e => setDate(e.target.value)}
-                required
-              />
-            </Form.Group>
+          {error && (
+            <Alert variant="danger" dismissible onClose={() => setError('')}>
+              {error}
+            </Alert>
+          )}
+          {success && (
+            <Alert variant="success" dismissible onClose={() => setSuccess('')}>
+              {success}
+            </Alert>
+          )}
 
-            <Form.Label className="fw-semibold">Jogadores</Form.Label>
-            <div className="border rounded overflow-hidden mb-2">
-              <div className="d-flex bg-light px-3 py-2 border-bottom">
-                <span className="flex-grow-1 small text-muted text-uppercase">Nome</span>
-                <span className="small text-muted text-uppercase" style={{ width: '80px', textAlign: 'right' }}>
-                  Pontos
-                </span>
-              </div>
-              {players.map((player, index) => (
-                <div
-                  key={player.id}
-                  className={`d-flex align-items-center px-2 py-1 gap-2${index < players.length - 1 ? ' border-bottom' : ''}`}
-                >
-                  <Form.Control
-                    className="border-0 shadow-none"
-                    placeholder={`Jogador ${index + 1}`}
-                    value={player.name}
-                    onChange={e => updatePlayer(player.id, 'name', e.target.value)}
-                    required
-                  />
-                  <Form.Control
-                    type="number"
-                    className="border-0 shadow-none text-end"
-                    placeholder="0"
-                    value={player.points}
-                    onChange={e => updatePlayer(player.id, 'points', e.target.value)}
-                    style={{ width: '80px' }}
-                    min={0}
-                    required
-                  />
-                  {players.length > 2 && (
-                    <button
-                      type="button"
-                      className="btn btn-link text-cc-orange p-0 lh-1"
-                      onClick={() => removePlayer(player.id)}
-                      aria-label="Remover jogador"
-                    >
-                      ×
-                    </button>
-                  )}
+          {availablePlayers.length === 0 ? (
+            <p className="text-muted">
+              Adicione jogadores antes de registar um jogo.
+            </p>
+          ) : (
+            <Form onSubmit={handleSubmit}>
+              <Form.Group className="mb-4">
+                <Form.Label className="fw-semibold">Data do Jogo</Form.Label>
+                <Form.Control
+                  type="date"
+                  value={date}
+                  onChange={e => setDate(e.target.value)}
+                  required
+                />
+              </Form.Group>
+
+              <Form.Label className="fw-semibold">Jogadores</Form.Label>
+              <div className="border rounded overflow-hidden mb-2">
+                <div className="d-flex bg-light px-3 py-2 border-bottom">
+                  <span className="flex-grow-1 small text-muted text-uppercase">Jogador</span>
+                  <span
+                    className="small text-muted text-uppercase"
+                    style={{ width: '80px', textAlign: 'right' }}
+                  >
+                    Pontos
+                  </span>
                 </div>
-              ))}
-            </div>
+                {entries.map((entry, index) => (
+                  <div
+                    key={entry.id}
+                    className={`d-flex align-items-center px-2 py-1 gap-2${index < entries.length - 1 ? ' border-bottom' : ''}`}
+                  >
+                    <Form.Select
+                      className="border-0 shadow-none"
+                      value={entry.player_id}
+                      onChange={e => updateEntry(entry.id, 'player_id', e.target.value)}
+                      required
+                    >
+                      <option value="">Selecionar...</option>
+                      {playersForRow(entry.id).map(p => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </Form.Select>
+                    <Form.Control
+                      type="number"
+                      className="border-0 shadow-none text-end"
+                      placeholder="0"
+                      value={entry.points}
+                      onChange={e => updateEntry(entry.id, 'points', e.target.value)}
+                      style={{ width: '80px' }}
+                      min={0}
+                      required
+                    />
+                    {entries.length > 2 && (
+                      <button
+                        type="button"
+                        className="btn btn-link text-cc-orange p-0 lh-1"
+                        onClick={() => removeEntry(entry.id)}
+                        aria-label="Remover jogador"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
 
-            <button
-              type="button"
-              className="btn btn-link text-cc-orange text-decoration-none p-0 mb-4"
-              onClick={addPlayer}
-            >
-              + Adicionar Jogador
-            </button>
+              <button
+                type="button"
+                className="btn btn-link text-cc-orange text-decoration-none p-0 mb-4"
+                onClick={addEntry}
+              >
+                + Adicionar Jogador
+              </button>
 
-            <div className="d-grid">
-              <Button type="submit" className="btn-cc-orange" size="lg">
-                Guardar Jogo
-              </Button>
-            </div>
-          </Form>
+              <div className="d-grid">
+                <Button type="submit" className="btn-cc-orange" size="lg">
+                  Guardar Jogo
+                </Button>
+              </div>
+            </Form>
+          )}
         </Card.Body>
       </Card>
     </div>
