@@ -2,5 +2,25 @@
   max-width: 1280px;
   margin: 0 auto;
   padding: 2rem;
-  text-align: center;
+}
+
+.bg-cc-orange {
+  background-color: #fd7e14 !important;
+}
+
+.btn-cc-orange {
+  background-color: #fd7e14;
+  border-color: #fd7e14;
+  color: #fff;
+}
+
+.btn-cc-orange:hover,
+.btn-cc-orange:focus {
+  background-color: #e8720c;
+  border-color: #e8720c;
+  color: #fff;
+}
+
+.text-cc-orange {
+  color: #fd7e14 !important;
 }

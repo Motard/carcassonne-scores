@@ -1,23 +1,7 @@
-// framework
-import { useState } from 'react';
-
-// components
-import AddScoreButton from './components/AddScoreButton/AddScoreButton';
+import AddScoreView from './components/AddScoreView/AddScoreView';
 
 function App() {
-  let [showAddScoreView, setShowAddScoreView] = useState(false);
-
-  function addScoreClickHandler() {
-    setShowAddScoreView(true);
-  }
-
-  return (
-    <>
-      {!showAddScoreView && (
-        <AddScoreButton onClickHandler={addScoreClickHandler} />
-      )}
-    </>
-  );
+  return <AddScoreView />;
 }
 
 export default App;
