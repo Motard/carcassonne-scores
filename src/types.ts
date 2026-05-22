@@ -1,0 +1,29 @@
+export interface Player {
+  id: number;
+  name: string;
+  created_at: string;
+}
+
+export interface GameResult {
+  id: number;
+  game_id: number;
+  player_id: number;
+  player_name: string;
+  points: number;
+}
+
+export interface Game {
+  id: number;
+  date: string;
+  created_at: string;
+  results: GameResult[];
+}
+
+export interface PlayerStats {
+  id: number;
+  player_name: string;
+  games_played: number;
+  total_points: number;
+  best_score: number;
+  avg_points: number;
+}

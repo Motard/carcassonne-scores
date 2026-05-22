@@ -1,7 +1,7 @@
-import AddScoreView from './components/AddScoreView/AddScoreView';
+import AddPlayerView from './components/AddPlayerView/AddPlayerView';
 
 function App() {
-  return <AddScoreView />;
+  return <AddPlayerView />;
 }
 
 export default App;
