@@ -23,6 +23,7 @@ export interface PlayerStats {
   id: number;
   player_name: string;
   games_played: number;
+  victories: number;
   total_points: number;
   best_score: number;
   best_score_date: string;

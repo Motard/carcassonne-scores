@@ -53,6 +53,7 @@ export default function RankingView() {
               <tr>
                 <th className='ps-3'>#</th>
                 <th>Jogador</th>
+                <th className='text-end'>Vitórias</th>
                 <th className='text-end'>Total</th>
                 <th className='text-end'>Jogos</th>
                 <th className='text-end'>Melhor</th>
@@ -66,8 +67,9 @@ export default function RankingView() {
                   <td className='ps-3'>{MEDALS[index] ?? index + 1}</td>
                   <td>{s.player_name}</td>
                   <td className='text-end text-cc-orange fw-bold'>
-                    {s.total_points}
+                    {s.victories}
                   </td>
+                  <td className='text-end'>{s.total_points}</td>
                   <td className='text-end'>{s.games_played}</td>
                   <td className='text-end'>{s.best_score}</td>
                   <td className='text-end'>{s.worst_score}</td>

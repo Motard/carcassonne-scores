@@ -135,12 +135,13 @@ app.get('/api/leaderboard', (req, res) => {
         MAX(gr.points) as best_score,
         MIN(gr.points) as worst_score,
         ROUND(AVG(gr.points), 1) as avg_points,
+        SUM(CASE WHEN gr.points = (SELECT MAX(gr3.points) FROM game_results gr3 WHERE gr3.game_id = gr.game_id) THEN 1 ELSE 0 END) as victories,
         (SELECT g.date FROM game_results gr2 JOIN games g ON g.id = gr2.game_id WHERE gr2.player_id = p.id ORDER BY gr2.points DESC LIMIT 1) as best_score_date,
         (SELECT g.date FROM game_results gr2 JOIN games g ON g.id = gr2.game_id WHERE gr2.player_id = p.id ORDER BY gr2.points ASC LIMIT 1) as worst_score_date
       FROM game_results gr
       JOIN players p ON p.id = gr.player_id
       GROUP BY p.id
-      ORDER BY total_points DESC
+      ORDER BY victories DESC, total_points DESC
     `
     )
     .all();
