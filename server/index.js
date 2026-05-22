@@ -133,6 +133,7 @@ app.get('/api/leaderboard', (req, res) => {
         COUNT(*) as games_played,
         SUM(gr.points) as total_points,
         MAX(gr.points) as best_score,
+        MIN(gr.points) as worst_score,
         ROUND(AVG(gr.points), 1) as avg_points
       FROM game_results gr
       JOIN players p ON p.id = gr.player_id
