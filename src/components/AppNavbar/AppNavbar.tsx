@@ -1,6 +1,6 @@
 import { Container, Nav, Navbar } from 'react-bootstrap';
 
-export type View = 'add-game' | 'add-player';
+export type View = 'ranking' | 'add-game' | 'add-player';
 
 export default function AppNavbar({
   activeView,
@@ -16,6 +16,7 @@ export default function AppNavbar({
         <Navbar.Toggle aria-controls="main-nav" />
         <Navbar.Collapse id="main-nav">
           <Nav activeKey={activeView} onSelect={k => onSelect(k as View)}>
+            <Nav.Link eventKey="ranking">Ranking</Nav.Link>
             <Nav.Link eventKey="add-game">Adicionar Jogo</Nav.Link>
             <Nav.Link eventKey="add-player">Jogadores</Nav.Link>
           </Nav>
