@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Accordion, Card, Table } from 'react-bootstrap';
 import type { Game } from '../../types';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
+import { API_BASE } from '../../api';
 
 interface YearPlayerStats {
   player_name: string;
@@ -64,7 +65,7 @@ export default function HistoricoView() {
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
 
   useEffect(() => {
-    fetch('/api/games')
+    fetch(`${API_BASE}/api/games`)
       .then((r) => r.json())
       .then((data) => {
         setGames(data);
@@ -74,7 +75,7 @@ export default function HistoricoView() {
 
   async function confirmDelete() {
     if (pendingDeleteId === null) return;
-    await fetch(`/api/games/${pendingDeleteId}`, { method: 'DELETE' });
+    await fetch(`${API_BASE}/api/games/${pendingDeleteId}`, { method: 'DELETE' });
     setGames((prev) => prev.filter((g) => g.id !== pendingDeleteId));
     setPendingDeleteId(null);
   }

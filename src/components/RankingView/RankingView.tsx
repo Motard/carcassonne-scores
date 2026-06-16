@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Card, Table } from 'react-bootstrap';
 import type { PlayerStats } from '../../types';
+import { API_BASE } from '../../api';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -17,7 +18,7 @@ export default function RankingView() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/leaderboard')
+    fetch(`${API_BASE}/api/leaderboard`)
       .then((r) => r.json())
       .then((data) => {
         setStats(data);

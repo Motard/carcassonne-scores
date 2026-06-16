@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Alert, Button, Card, Form, ListGroup } from 'react-bootstrap';
 import type { Player } from '../../types';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
+import { API_BASE } from '../../api';
 
 export default function AddPlayerView() {
   const [name, setName] = useState('');
@@ -15,7 +16,7 @@ export default function AddPlayerView() {
   }, []);
 
   async function fetchPlayers() {
-    const res = await fetch('/api/players');
+    const res = await fetch(`${API_BASE}/api/players`);
     setPlayers(await res.json());
   }
 
@@ -42,7 +43,7 @@ export default function AddPlayerView() {
 
   async function confirmDelete() {
     if (!pendingDelete) return;
-    await fetch(`/api/players/${pendingDelete.id}`, { method: 'DELETE' });
+    await fetch(`${API_BASE}/api/players/${pendingDelete.id}`, { method: 'DELETE' });
     setPlayers(prev => prev.filter(p => p.id !== pendingDelete.id));
     setPendingDelete(null);
   }

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Alert, Button, Card, Form } from 'react-bootstrap';
 import type { Player } from '../../types';
+import { API_BASE } from '../../api';
 
 interface PlayerEntry {
   id: string;
@@ -20,7 +21,7 @@ export default function AddScoreView() {
   const [success, setSuccess] = useState('');
 
   useEffect(() => {
-    fetch('/api/players')
+    fetch(`${API_BASE}/api/players`)
       .then(r => r.json())
       .then(setAvailablePlayers);
   }, []);
@@ -47,7 +48,7 @@ export default function AddScoreView() {
     setError('');
     setSuccess('');
 
-    const res = await fetch('/api/games', {
+    const res = await fetch(`${API_BASE}/api/games`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
